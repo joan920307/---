@@ -1,0 +1,1791 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>方程守護者：失落的等量天平｜國一數學教育密室逃脫</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'sans-serif'],
+            serif: ['"Cinzel"', '"Noto Sans TC"', 'serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            temple: {
+              950: '#0b0e14',
+              900: '#121722',
+              800: '#1b2232',
+              700: '#273147',
+              gold: '#e5b84b',
+              goldDark: '#b38728',
+              amber: '#f59e0b',
+              emerald: '#10b981',
+              crimson: '#ef4444',
+              cyan: '#06b6d4'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #0b0e14;
+      background-image: 
+        radial-gradient(circle at 15% 15%, rgba(229, 184, 75, 0.06) 0%, transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(16, 185, 129, 0.05) 0%, transparent 45%);
+      color: #f1f5f9;
+    }
+
+    /* 聖殿卡片金屬邊框質感 */
+    .temple-card {
+      background: linear-gradient(145deg, rgba(27, 34, 50, 0.92), rgba(18, 23, 34, 0.96));
+      border: 1px solid rgba(229, 184, 75, 0.24);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    .temple-card-locked {
+      background: rgba(18, 23, 34, 0.65);
+      border: 1px dashed rgba(148, 163, 184, 0.25);
+    }
+
+    /* 轉輪鎖物理金屬擬真質感 */
+    .lock-wheel {
+      background: linear-gradient(180deg, #1e293b 0%, #475569 20%, #f8fafc 48%, #cbd5e1 52%, #475569 80%, #0f172a 100%);
+      color: #0f172a;
+      box-shadow: inset 0 2px 4px rgba(255,255,255,0.6), inset 0 -3px 6px rgba(0,0,0,0.8), 0 4px 10px rgba(0,0,0,0.5);
+      text-shadow: 0 1px 0 rgba(255,255,255,0.8);
+      user-select: none;
+    }
+
+    .brass-body {
+      background: linear-gradient(135deg, #d4af37 0%, #aa771c 45%, #f3e5ab 55%, #8a6014 100%);
+      box-shadow: 0 12px 25px rgba(0,0,0,0.6), inset 0 2px 3px rgba(255,255,255,0.5);
+    }
+
+    /* 紅色視差濾鏡效果 */
+    .parallax-paper {
+      background-color: #f8f5ec;
+      color: #1e293b;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* 未開啟濾鏡時：青色干擾字清晰、紅色真題混雜 */
+    .decoy-cyan {
+      color: #0284c7;
+      font-weight: 700;
+      transition: opacity 0.35s ease, filter 0.35s ease;
+    }
+    .truth-red {
+      color: #dc2626;
+      font-weight: 700;
+      transition: all 0.35s ease;
+    }
+
+    /* 開啟紅色視差濾鏡後：青色干擾字被濾除消失，紅色字轉為深黑高對比 */
+    .filter-active .decoy-cyan {
+      opacity: 0.04;
+      filter: blur(2px);
+      user-select: none;
+    }
+    .filter-active .truth-red {
+      color: #111827;
+      background-color: rgba(254, 202, 202, 0.35);
+      padding: 0 3px;
+      border-radius: 3px;
+    }
+
+    /* 可拖曳紅色濾鏡片 */
+    #draggable-filter {
+      background: rgba(239, 68, 68, 0.38);
+      border: 2px solid rgba(248, 113, 113, 0.9);
+      box-shadow: 0 8px 25px rgba(239, 68, 68, 0.35), inset 0 0 20px rgba(220, 38, 38, 0.3);
+      backdrop-filter: contrast(1.15);
+      cursor: grab;
+      touch-action: none;
+    }
+    #draggable-filter:active {
+      cursor: grabbing;
+    }
+
+    /* 5分鐘警告呼吸動畫 */
+    @keyframes dangerPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+      50% { box-shadow: 0 0 24px 4px rgba(239, 68, 68, 0.65); }
+    }
+    .timer-danger {
+      animation: dangerPulse 1.5s infinite;
+      border-color: #ef4444 !important;
+    }
+
+    /* 寶箱發光動畫 */
+    @keyframes chestGlow {
+      0%, 100% { filter: drop-shadow(0 0 12px rgba(229, 184, 75, 0.5)); }
+      50% { filter: drop-shadow(0 0 28px rgba(229, 184, 75, 0.95)); }
+    }
+    .chest-unlocked {
+      animation: chestGlow 2s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-temple-gold selection:text-temple-950">
+
+  <!-- 頂部中控與計時器列（教師/小組共用） -->
+  <header id="top-bar" class="sticky top-0 z-40 bg-temple-900/95 backdrop-blur-md border-b border-temple-gold/30 shadow-xl">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- 品牌與標題 -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-temple-gold to-temple-goldDark flex items-center justify-center text-temple-950 font-serif font-extrabold text-xl shadow-lg">
+          ⚖️
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-wide text-temple-gold leading-tight">
+            方程守護者：失落的等量天平
+          </h1>
+          <p class="text-xs text-slate-400">國一數學｜一元一次方程式實體密室數位輔助系統</p>
+        </div>
+      </div>
+
+      <!-- 中央 30:00 倒數計時器與控制按鈕 -->
+      <div id="timer-box" class="flex items-center gap-2 sm:gap-3 bg-temple-950/90 px-3 py-1.5 rounded-xl border border-temple-gold/30">
+        <div class="flex flex-col items-center">
+          <span class="text-[10px] uppercase tracking-wider text-slate-400">聖殿倒數</span>
+          <span id="timer-display" class="font-mono text-2xl sm:text-3xl font-bold text-temple-gold tracking-wider">30:00</span>
+        </div>
+        <div class="h-8 w-px bg-slate-700 mx-1"></div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button onclick="toggleTimer()" id="btn-timer-toggle" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold transition shadow">
+            ▶ 開始
+          </button>
+          <button onclick="resetTimer()" class="px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-medium transition" title="重置回 30:00">
+            ↺ 重置
+          </button>
+          <button onclick="jumpToTime(900)" class="px-2.5 py-1.5 rounded-lg bg-amber-600/30 hover:bg-amber-600/50 border border-amber-500/40 text-amber-300 text-xs font-medium transition" title="跳轉至 15:00 並觸發等量風暴">
+            ⚡ 15:00事件
+          </button>
+          <button onclick="jumpToTime(300)" class="px-2.5 py-1.5 rounded-lg bg-red-600/30 hover:bg-red-600/50 border border-red-500/40 text-red-300 text-xs font-medium transition" title="跳轉至 05:00 緊張模式">
+            🔥 05:00
+          </button>
+        </div>
+      </div>
+
+      <!-- 右側功能：動態事件廣播 & 模式切換 -->
+      <div class="flex items-center gap-2">
+        <button onclick="triggerStormModal(true)" class="px-3 py-2 rounded-xl bg-gradient-to-r from-amber-600 to-red-600 hover:from-amber-500 hover:to-red-500 text-white text-xs sm:text-sm font-bold shadow-lg flex items-center gap-1.5 transition">
+          <span>📢</span>
+          <span class="hidden md:inline">等量風暴廣播</span>
+          <span class="md:hidden">廣播</span>
+        </button>
+
+        <div class="bg-temple-950 p-1 rounded-xl border border-slate-700 flex">
+          <button onclick="switchMode('student')" id="tab-student" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-temple-gold text-temple-950 transition">
+            🧩 小組解謎
+          </button>
+          <button onclick="switchMode('teacher')" id="tab-teacher" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition">
+            🎓 教師中控＆SOP
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主內容容器 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-6 space-y-6">
+
+    <!-- ========================================== -->
+    <!-- 模式一：小組解謎模式（學生互動區）         -->
+    <!-- ========================================== -->
+    <div id="view-student" class="space-y-6">
+
+      <!-- 進度狀態列 -->
+      <div class="temple-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-temple-gold/20 text-temple-gold border border-temple-gold/40">
+            線性相依逃脫鏈
+          </span>
+          <div class="flex items-center gap-2 text-sm font-bold">
+            <span id="prog-1" class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40">第 1 關：進行中</span>
+            <span class="text-slate-500">➔</span>
+            <span id="prog-2" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-500 border border-slate-700">🔒 第 2 關</span>
+            <span class="text-slate-500">➔</span>
+            <span id="prog-3" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-500 border border-slate-700">🔒 第 3 關</span>
+            <span class="text-slate-500">➔</span>
+            <span id="prog-chest" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-500 border border-slate-700">🏆 聖殿寶箱</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 text-xs text-slate-400">
+          <span>音效：</span>
+          <button onclick="toggleSound()" id="btn-sound" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 font-medium">
+            🔊 已開啟
+          </button>
+        </div>
+      </div>
+
+      <!-- 1. 開場故事與規則面板（可摺疊） -->
+      <section class="temple-card rounded-2xl overflow-hidden">
+        <button onclick="toggleSection('story-body', 'story-arrow')" class="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-white/5 transition">
+          <div class="flex items-center gap-3">
+            <span class="text-xl">📜</span>
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-temple-gold">聖殿背景故事與 NPC 開場引導詞</h2>
+              <p class="text-xs text-slate-400">點擊展開／收合任務背景與核心規則（非對稱資訊合作規範）</p>
+            </div>
+          </div>
+          <span id="story-arrow" class="text-temple-gold font-bold transition-transform">▲</span>
+        </button>
+        <div id="story-body" class="px-5 pb-5 pt-1 border-t border-slate-800/80 grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-temple-950/70 p-4 rounded-xl border border-temple-gold/20">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-temple-gold tracking-wider">【學科故事背景】</span>
+              <span class="text-[11px] text-slate-500">142 字精煉版</span>
+            </div>
+            <p class="text-sm sm:text-base text-slate-200 leading-relaxed">
+              國一新生踏入「邏輯聖殿」前，必須通過「等量天平」試煉。聖殿核心由三道古鎖封印，封印密碼藏在日常採購、行程規劃與資源分配的未知數裡。若無法把文字情境化為準確的等式、並一步步拆解未知數 <span class="font-mono text-temple-gold font-bold">x</span>，聖殿能量將隨倒數歸零而消散。唯有 6 人分工、核對線索、守住等量原則，才能重啟光之核心！
+            </p>
+          </div>
+          <div class="bg-amber-950/20 p-4 rounded-xl border border-amber-500/30">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-amber-400 tracking-wider">【NPC 關主開場引導詞】</span>
+              <button onclick="playBeep('chime')" class="text-xs text-amber-300 hover:underline">🔔 播放提示音</button>
+            </div>
+            <blockquote class="text-sm text-amber-100/90 leading-relaxed italic border-l-2 border-amber-400 pl-3">
+              「歡迎來到等量聖殿。在這裡，猜測與硬湊沒有用——天平只承認『等量』與『推理』。你們眼前有 30 分鐘，桌面寶箱封存著重啟聖殿的關鍵。每個人手上都有不同的密令與盲區，<strong class="text-amber-300 not-italic underline">不能把自己的密令卡直接交給別人看，只能用口頭說或寫在白板上分享</strong>。計時開始，尋找你們的第一個未知數！」
+            </blockquote>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 6人角色分工與權限檢核器 -->
+      <section class="temple-card rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-temple-gold flex items-center gap-2">
+              <span>👥</span> 6 人角色分工與防發呆權限檢核器
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">點擊角色卡片檢視專屬道具、操作限制與目標，全員就位後勾選確認！</p>
+          </div>
+          <div class="flex items-center gap-3 bg-temple-950 px-3.5 py-2 rounded-xl border border-slate-700">
+            <label class="flex items-center gap-2 cursor-pointer text-xs sm:text-sm font-medium text-emerald-300">
+              <input type="checkbox" id="asymmetric-check" onchange="updateRoleCount()" class="w-4 h-4 rounded accent-emerald-500">
+              <span>已確認「互相不偷看密令卡、口頭共享線索」規則</span>
+            </label>
+            <span id="role-status-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300">
+              就位：0 / 6 人
+            </span>
+          </div>
+        </div>
+
+        <div id="roles-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          <!-- 由 JS 動態渲染 6 個角色卡片 -->
+        </div>
+      </section>
+
+      <!-- 3. 線性相依三關卡互動解密系統 -->
+      <div class="space-y-6">
+
+        <!-- ============================================ -->
+        <!-- 第 1 關：聖殿門票與採購單（3位數數字鎖）      -->
+        <!-- ============================================ -->
+        <section id="stage-1-card" class="temple-card rounded-2xl p-5 sm:p-6 space-y-5 border-temple-gold/50">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+            <div class="flex items-center gap-3">
+              <span class="w-9 h-9 rounded-xl bg-temple-gold text-temple-950 font-extrabold flex items-center justify-center text-lg">1</span>
+              <div>
+                <div class="flex items-center gap-2">
+                  <h3 class="text-lg sm:text-xl font-bold text-white">第 1 關：聖殿門票與採購單</h3>
+                  <span class="text-xs px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30">教學用：情境列式＋移項計算</span>
+                </div>
+                <p class="text-xs text-slate-400">底層邏輯：物理拼圖卡榫 ＋ 文本交叉對應 ➔ 解開 3 位數數字鎖</p>
+              </div>
+            </div>
+            <span id="badge-stage-1" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
+              🔓 當前關卡
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- 左側：4片互動卡榫拼圖區 (7欄) -->
+            <div class="lg:col-span-7 space-y-4">
+              <div class="bg-temple-950/80 p-4 rounded-xl border border-slate-700/80">
+                <div class="flex items-center justify-between mb-3">
+                  <span class="text-xs font-bold text-temple-gold">🧩 【卷軸拼圖師專屬】點擊拼圖塊旋轉至 0° 正向以拼出完整補給單</span>
+                  <button onclick="solvePuzzle1Auto()" class="text-xs text-slate-400 hover:text-temple-gold underline">一鍵對齊提示</button>
+                </div>
+
+                <!-- 4片卡榫拼圖網格 -->
+                <div class="grid grid-cols-2 gap-2.5 bg-slate-900 p-3 rounded-xl border border-dashed border-temple-gold/40">
+                  <button onclick="rotatePiece(0)" id="piece-0" class="puzzle-piece p-3 rounded-xl bg-amber-100 text-slate-900 text-left shadow-md transition-transform duration-300 border-2 border-amber-600/50 relative">
+                    <span class="text-[10px] font-bold text-amber-800 block mb-1">拼圖 A（點擊旋轉）</span>
+                    <p class="text-sm font-bold leading-snug">「聖殿有 <span class="text-red-600 font-mono text-base">x</span> 間補給室，每間需擺放 <span class="text-blue-700 font-mono text-base">3</span> 個能量瓶，</p>
+                  </button>
+                  <button onclick="rotatePiece(1)" id="piece-1" class="puzzle-piece p-3 rounded-xl bg-amber-100 text-slate-900 text-left shadow-md transition-transform duration-300 border-2 border-amber-600/50 relative">
+                    <span class="text-[10px] font-bold text-amber-800 block mb-1">拼圖 B（點擊旋轉）</span>
+                    <p class="text-sm font-bold leading-snug">另外大廳多放了 <span class="text-blue-700 font-mono text-base">6</span> 個備用瓶，總共準備了 <span class="text-blue-700 font-mono text-base">78</span> 個能量瓶。」</p>
+                  </button>
+                  <button onclick="rotatePiece(2)" id="piece-2" class="puzzle-piece p-3 rounded-xl bg-amber-50 text-slate-900 text-left shadow-md transition-transform duration-300 border-2 border-amber-600/50 relative">
+                    <span class="text-[10px] font-bold text-amber-800 block mb-1">拼圖 C（點擊旋轉）</span>
+                    <p class="text-xs font-bold text-slate-700">【密碼轉換規則】先求出補給室數量 <span class="font-mono text-red-600">x</span>，</p>
+                  </button>
+                  <button onclick="rotatePiece(3)" id="piece-3" class="puzzle-piece p-3 rounded-xl bg-amber-50 text-slate-900 text-left shadow-md transition-transform duration-300 border-2 border-amber-600/50 relative">
+                    <span class="text-[10px] font-bold text-amber-800 block mb-1">拼圖 D（點擊旋轉）</span>
+                    <p class="text-xs font-bold text-slate-700">將 <span class="font-mono text-red-600">x</span> 填寫為 <strong>3 位數</strong>（不足百位前方補 0）。</p>
+                  </button>
+                </div>
+                <p id="puzzle-1-status" class="text-xs text-amber-400 mt-2 font-medium">
+                  ⚠️ 提示：尚有拼圖塊角度未歸正，點擊拼圖塊旋轉對齊卡榫！
+                </p>
+              </div>
+
+              <!-- 交互式方程式建構器與天平視覺化驗算器 -->
+              <div class="bg-temple-950/80 p-4 rounded-xl border border-slate-700/80 space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-emerald-400">⚖️ 【方程建構師 & 天平觀測員】等量天平演算台</span>
+                  <span class="text-xs text-slate-400">等號兩側必須保持平衡</span>
+                </div>
+
+                <!-- 互動填空算式 -->
+                <div class="flex flex-wrap items-center justify-center gap-2 bg-slate-900/90 p-3 rounded-xl border border-slate-700 font-mono text-base sm:text-lg">
+                  <input type="number" id="eq1-a" placeholder="?" class="w-14 text-center bg-slate-800 border border-temple-gold/50 rounded-lg py-1 text-temple-gold font-bold focus:outline-none focus:ring-2 focus:ring-temple-gold" oninput="updateScale1()">
+                  <span>x +</span>
+                  <input type="number" id="eq1-b" placeholder="?" class="w-14 text-center bg-slate-800 border border-temple-gold/50 rounded-lg py-1 text-temple-gold font-bold focus:outline-none focus:ring-2 focus:ring-temple-gold" oninput="updateScale1()">
+                  <span>=</span>
+                  <input type="number" id="eq1-c" placeholder="?" class="w-16 text-center bg-slate-800 border border-temple-gold/50 rounded-lg py-1 text-temple-gold font-bold focus:outline-none focus:ring-2 focus:ring-temple-gold" oninput="updateScale1()">
+                  <span class="text-slate-500 mx-1">➔</span>
+                  <span class="text-sm text-slate-300">解出 x =</span>
+                  <input type="number" id="eq1-x" placeholder="x" class="w-16 text-center bg-emerald-950 border border-emerald-500 rounded-lg py-1 text-emerald-300 font-bold focus:outline-none focus:ring-2 focus:ring-emerald-400" oninput="updateScale1()">
+                </div>
+
+                <!-- 天平視覺化狀態條 -->
+                <div class="bg-slate-900/70 p-3 rounded-xl flex flex-col items-center">
+                  <div class="w-full flex justify-between text-xs text-slate-400 px-4 mb-1">
+                    <span id="scale-left-text">左側總量：尚未輸入</span>
+                    <span id="scale-right-text">右側總量：尚未輸入</span>
+                  </div>
+                  <div class="w-4/5 h-2 bg-slate-700 rounded-full relative transition-transform duration-500" id="scale-beam">
+                    <div class="w-3 h-3 rounded-full bg-temple-gold absolute -top-0.5 left-1/2 -translate-x-1/2"></div>
+                  </div>
+                  <div class="w-0 h-0 border-l-[10px] border-l-transparent border-r-[10px] border-r-transparent border-b-[14px] border-b-temple-gold mt-0.5"></div>
+                  <p id="scale-feedback" class="text-xs text-slate-400 mt-1.5 text-center">請填入方程式係數與解出的 x 值，觀測天平是否水平平衡！</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- 右側：3位數轉輪數字鎖模擬器 (5欄) -->
+            <div class="lg:col-span-5 flex flex-col justify-between bg-temple-950/90 p-5 rounded-xl border border-temple-gold/30">
+              <div class="text-center space-y-1">
+                <span class="text-xs font-bold text-temple-gold tracking-wider">🔐 【鎖具執行官專屬】3 位數轉輪數字鎖</span>
+                <p class="text-xs text-slate-400">全組 3 人以上同意密碼後，撥動轉輪並按下開鎖</p>
+              </div>
+
+              <!-- 擬真黃銅數字鎖 -->
+              <div class="my-4 mx-auto w-56 brass-body rounded-2xl p-4 flex flex-col items-center border-2 border-yellow-200/40 relative">
+                <!-- 鎖環 -->
+                <div id="lock1-shackle" class="w-28 h-12 border-[10px] border-slate-300 rounded-t-full -mt-12 mb-2 transition-transform duration-500 shadow-inner"></div>
+                <div class="text-[10px] font-bold tracking-widest text-yellow-950 uppercase mb-2">SANCTUARY LOCK I</div>
+                
+                <!-- 三個轉輪 -->
+                <div class="flex items-center gap-3 bg-slate-900/90 p-3 rounded-xl shadow-inner">
+                  <div class="flex flex-col items-center gap-1">
+                    <button onclick="spinDigit(0, 1)" class="text-xs text-slate-300 hover:text-white px-2">▲</button>
+                    <div id="digit-0" class="lock-wheel w-11 h-14 rounded-lg flex items-center justify-center font-mono text-2xl font-extrabold">0</div>
+                    <button onclick="spinDigit(0, -1)" class="text-xs text-slate-300 hover:text-white px-2">▼</button>
+                  </div>
+                  <div class="flex flex-col items-center gap-1">
+                    <button onclick="spinDigit(1, 1)" class="text-xs text-slate-300 hover:text-white px-2">▲</button>
+                    <div id="digit-1" class="lock-wheel w-11 h-14 rounded-lg flex items-center justify-center font-mono text-2xl font-extrabold">0</div>
+                    <button onclick="spinDigit(1, -1)" class="text-xs text-slate-300 hover:text-white px-2">▼</button>
+                  </div>
+                  <div class="flex flex-col items-center gap-1">
+                    <button onclick="spinDigit(2, 1)" class="text-xs text-slate-300 hover:text-white px-2">▲</button>
+                    <div id="digit-2" class="lock-wheel w-11 h-14 rounded-lg flex items-center justify-center font-mono text-2xl font-extrabold">0</div>
+                    <button onclick="spinDigit(2, -1)" class="text-xs text-slate-300 hover:text-white px-2">▼</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="space-y-2.5 text-center">
+                <div class="flex items-center justify-between text-xs px-2">
+                  <span class="text-slate-400">試錯計數器：</span>
+                  <span id="lock1-attempts" class="font-mono font-bold text-amber-400">0 / 5 次</span>
+                </div>
+                <div id="lock1-npc-warn" class="hidden p-2 rounded-lg bg-red-950/80 border border-red-500 text-xs text-red-200">
+                  ⚠️ 試錯已達 5 次！請先舉手向 NPC 關主核對白板上的算式，再繼續嘗試！
+                </div>
+                <button onclick="checkLock1()" id="btn-unlock-1" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-temple-gold to-amber-500 hover:from-amber-400 hover:to-yellow-400 text-temple-950 font-extrabold text-sm shadow-lg transition">
+                  🔑 嘗試解開第 1 道鎖
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================ -->
+        <!-- 第 2 關：回廊軌跡與折扣迷陣（4碼英文字母鎖）  -->
+        <!-- ============================================ -->
+        <section id="stage-2-card" class="temple-card-locked rounded-2xl p-5 sm:p-6 space-y-5 relative transition-all">
+          <!-- 未解鎖遮罩 -->
+          <div id="lock-overlay-2" class="flex flex-col items-center justify-center py-10 text-center space-y-2">
+            <span class="text-4xl">🔒</span>
+            <h3 class="text-lg font-bold text-slate-300">第 2 關：回廊軌跡與折扣迷陣（尚未解鎖）</h3>
+            <p class="text-xs text-slate-400 max-w-md">依據「線性相依架構」，必須先解開第 1 關的 3 位數數字鎖，才能取得線索卡 #2：回廊軌跡圖。</p>
+          </div>
+
+          <!-- 已解鎖內容區 -->
+          <div id="stage-2-content" class="hidden space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+              <div class="flex items-center gap-3">
+                <span class="w-9 h-9 rounded-xl bg-temple-gold text-temple-950 font-extrabold flex items-center justify-center text-lg">2</span>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h3 class="text-lg sm:text-xl font-bold text-white">第 2 關：回廊軌跡與折扣迷陣</h3>
+                    <span class="text-xs px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30">教學用：去括號＋合併同類項</span>
+                  </div>
+                  <p class="text-xs text-slate-400">底層邏輯：迷宮軌跡追蹤 ＋ 配對代換密碼法 ➔ 解開 4 碼英文字母鎖</p>
+                </div>
+              </div>
+              <span id="badge-stage-2" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                🔓 當前關卡
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+              <!-- 左側：回廊迷宮檢查點 & 互動 A=1~Z=26 對照表 (7欄) -->
+              <div class="lg:col-span-7 space-y-4">
+                <!-- 4 個檢查點方程式（對應道具圖） -->
+                <div class="bg-[#f4efe4] text-slate-900 p-4 rounded-xl border-2 border-amber-700/40 shadow-inner space-y-3">
+                  <div class="flex items-center justify-between border-b border-amber-800/20 pb-2">
+                    <span class="text-xs font-extrabold text-amber-900">🗺️ 聖殿回廊軌跡圖：START ➔ 依序通過 ①②③④ 檢查點 ➔ FINISH</span>
+                    <span class="text-[11px] font-bold text-amber-800">算出 x 並查下方字母表</span>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <!-- 檢查點 1 -->
+                    <div class="bg-white/90 p-3 rounded-lg border border-amber-900/25 shadow-sm flex items-center justify-between">
+                      <div>
+                        <span class="inline-block w-5 h-5 rounded-full bg-amber-800 text-white text-xs font-bold text-center leading-5 mr-1">1</span>
+                        <span class="font-mono font-bold text-sm sm:text-base">2x + 4 = 30</span>
+                      </div>
+                      <div class="flex items-center gap-1.5">
+                        <span class="text-xs font-bold text-slate-500">x =</span>
+                        <input type="number" id="m2-x1" placeholder="?" oninput="updateCipher2()" class="w-12 text-center border border-amber-600 rounded py-0.5 font-mono font-bold text-amber-900 bg-amber-50">
+                        <span id="m2-char1" class="w-7 h-7 rounded bg-slate-800 text-temple-gold font-mono font-bold flex items-center justify-center text-sm">?</span>
+                      </div>
+                    </div>
+
+                    <!-- 檢查點 2 -->
+                    <div class="bg-white/90 p-3 rounded-lg border border-amber-900/25 shadow-sm flex items-center justify-between">
+                      <div>
+                        <span class="inline-block w-5 h-5 rounded-full bg-amber-800 text-white text-xs font-bold text-center leading-5 mr-1">2</span>
+                        <span class="font-mono font-bold text-sm sm:text-base">5x - 3 = 2</span>
+                      </div>
+                      <div class="flex items-center gap-1.5">
+                        <span class="text-xs font-bold text-slate-500">x =</span>
+                        <input type="number" id="m2-x2" placeholder="?" oninput="updateCipher2()" class="w-12 text-center border border-amber-600 rounded py-0.5 font-mono font-bold text-amber-900 bg-amber-50">
+                        <span id="m2-char2" class="w-7 h-7 rounded bg-slate-800 text-temple-gold font-mono font-bold flex items-center justify-center text-sm">?</span>
+                      </div>
+                    </div>
+
+                    <!-- 檢查點 3 -->
+                    <div class="bg-white/90 p-3 rounded-lg border border-amber-900/25 shadow-sm flex items-center justify-between">
+                      <div>
+                        <span class="inline-block w-5 h-5 rounded-full bg-amber-800 text-white text-xs font-bold text-center leading-5 mr-1">3</span>
+                        <span class="font-mono font-bold text-sm sm:text-base">3(x - 10) = 30</span>
+                      </div>
+                      <div class="flex items-center gap-1.5">
+                        <span class="text-xs font-bold text-slate-500">x =</span>
+                        <input type="number" id="m2-x3" placeholder="?" oninput="updateCipher2()" class="w-12 text-center border border-amber-600 rounded py-0.5 font-mono font-bold text-amber-900 bg-amber-50">
+                        <span id="m2-char3" class="w-7 h-7 rounded bg-slate-800 text-temple-gold font-mono font-bold flex items-center justify-center text-sm">?</span>
+                      </div>
+                    </div>
+
+                    <!-- 檢查點 4 -->
+                    <div class="bg-white/90 p-3 rounded-lg border border-amber-900/25 shadow-sm flex items-center justify-between">
+                      <div>
+                        <span class="inline-block w-5 h-5 rounded-full bg-amber-800 text-white text-xs font-bold text-center leading-5 mr-1">4</span>
+                        <span class="font-mono font-bold text-sm sm:text-base">4x + 8 = 40</span>
+                      </div>
+                      <div class="flex items-center gap-1.5">
+                        <span class="text-xs font-bold text-slate-500">x =</span>
+                        <input type="number" id="m2-x4" placeholder="?" oninput="updateCipher2()" class="w-12 text-center border border-amber-600 rounded py-0.5 font-mono font-bold text-amber-900 bg-amber-50">
+                        <span id="m2-char4" class="w-7 h-7 rounded bg-slate-800 text-temple-gold font-mono font-bold flex items-center justify-center text-sm">?</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 密文破譯官專屬：A=1 ~ Z=26 互動對照表 -->
+                <div class="bg-temple-950/90 p-4 rounded-xl border border-slate-700">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold text-temple-gold">🔤 【密文破譯卡：英文字母與數字對照表】</span>
+                    <span class="text-[11px] text-slate-400">輸入上方 x 值會自動高亮對應字母（也可點擊查看）</span>
+                  </div>
+                  <div id="alphabet-grid" class="grid grid-cols-7 sm:grid-cols-13 gap-1.5 font-mono text-xs">
+                    <!-- JS 生成 A=1 ~ Z=26 -->
+                  </div>
+                </div>
+              </div>
+
+              <!-- 右側：4位數英文字母轉輪鎖模擬器 (5欄) -->
+              <div class="lg:col-span-5 flex flex-col justify-between bg-temple-950/90 p-5 rounded-xl border border-temple-gold/30">
+                <div class="text-center space-y-1">
+                  <span class="text-xs font-bold text-temple-gold tracking-wider">🔐 【鎖具執行官專屬】4 碼英文字母轉輪鎖</span>
+                  <p class="text-xs text-slate-400">依檢查點 ① ➔ ② ➔ ③ ➔ ④ 順序撥出 4 個英文字母</p>
+                </div>
+
+                <!-- 擬真字母轉輪鎖 -->
+                <div class="my-4 mx-auto w-64 brass-body rounded-2xl p-4 flex flex-col items-center border-2 border-yellow-200/40 relative">
+                  <div id="lock2-shackle" class="w-32 h-12 border-[10px] border-slate-300 rounded-t-full -mt-12 mb-2 transition-transform duration-500"></div>
+                  <div class="text-[10px] font-bold tracking-widest text-yellow-950 uppercase mb-2">CIPHER LOCK II</div>
+                  
+                  <div class="flex items-center gap-2 bg-slate-900/90 p-2.5 rounded-xl shadow-inner">
+                    <div class="flex flex-col items-center gap-1">
+                      <button onclick="spinLetter(0, 1)" class="text-xs text-slate-300 hover:text-white px-2">▲</button>
+                      <div id="letter-0" class="lock-wheel w-11 h-14 rounded-lg flex items-center justify-center font-mono text-2xl font-extrabold">A</div>
+                      <button onclick="spinLetter(0, -1)" class="text-xs text-slate-300 hover:text-white px-2">▼</button>
+                    </div>
+                    <div class="flex flex-col items-center gap-1">
+                      <button onclick="spinLetter(1, 1)" class="text-xs text-slate-300 hover:text-white px-2">▲</button>
+                      <div id="letter-1" class="lock-wheel w-11 h-14 rounded-lg flex items-center justify-center font-mono text-2xl font-extrabold">A</div>
+                      <button onclick="spinLetter(1, -1)" class="text-xs text-slate-300 hover:text-white px-2">▼</button>
+                    </div>
+                    <div class="flex flex-col items-center gap-1">
+                      <button onclick="spinLetter(2, 1)" class="text-xs text-slate-300 hover:text-white px-2">▲</button>
+                      <div id="letter-2" class="lock-wheel w-11 h-14 rounded-lg flex items-center justify-center font-mono text-2xl font-extrabold">A</div>
+                      <button onclick="spinLetter(2, -1)" class="text-xs text-slate-300 hover:text-white px-2">▼</button>
+                    </div>
+                    <div class="flex flex-col items-center gap-1">
+                      <button onclick="spinLetter(3, 1)" class="text-xs text-slate-300 hover:text-white px-2">▲</button>
+                      <div id="letter-3" class="lock-wheel w-11 h-14 rounded-lg flex items-center justify-center font-mono text-2xl font-extrabold">A</div>
+                      <button onclick="spinLetter(3, -1)" class="text-xs text-slate-300 hover:text-white px-2">▼</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="space-y-2.5 text-center">
+                  <button onclick="checkLock2()" id="btn-unlock-2" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-temple-gold to-amber-500 hover:from-amber-400 hover:to-yellow-400 text-temple-950 font-extrabold text-sm shadow-lg transition">
+                    🔑 嘗試解開第 2 道字母鎖
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================ -->
+        <!-- 第 3 關：核心天平的最終試煉（方向鎖）        -->
+        <!-- ============================================ -->
+        <section id="stage-3-card" class="temple-card-locked rounded-2xl p-5 sm:p-6 space-y-5 relative transition-all">
+          <!-- 未解鎖遮罩 -->
+          <div id="lock-overlay-3" class="flex flex-col items-center justify-center py-10 text-center space-y-2">
+            <span class="text-4xl">🔒</span>
+            <h3 class="text-lg font-bold text-slate-300">第 3 關：核心天平的最終試煉（尚未解鎖）</h3>
+            <p class="text-xs text-slate-400 max-w-md">解開第 2 關的 4 碼英文字母鎖後，將開啟線索卡 #3：天平視差卷軸與紅色濾鏡片。</p>
+          </div>
+
+          <!-- 已解鎖內容區 -->
+          <div id="stage-3-content" class="hidden space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+              <div class="flex items-center gap-3">
+                <span class="w-9 h-9 rounded-xl bg-temple-gold text-temple-950 font-extrabold flex items-center justify-center text-lg">3</span>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h3 class="text-lg sm:text-xl font-bold text-white">第 3 關：核心天平的最終試煉</h3>
+                    <span class="text-xs px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30">評量用：綜合列式與驗算</span>
+                  </div>
+                  <p class="text-xs text-slate-400">底層邏輯：實體覆蓋視差解密 ＋ 時序因果排序 ➔ 解開方向鎖開啟寶箱</p>
+                </div>
+              </div>
+              <span id="badge-stage-3" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                🔓 最終試煉
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+              <!-- 左側：紅色視差濾鏡卷軸 & 演算驗證 (7欄) -->
+              <div class="lg:col-span-7 space-y-4">
+                <div class="bg-temple-950/90 p-4 rounded-xl border border-slate-700 space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs font-bold text-rose-400">🟥 【密文破譯官專屬】拖曳紅色視差濾鏡片或點擊切換過濾青色干擾</span>
+                    <button onclick="toggleParallaxFilter()" id="btn-parallax-toggle" class="px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition shadow">
+                      👓 覆蓋紅色視差濾鏡片
+                    </button>
+                  </div>
+
+                  <!-- 視差卷軸容器 -->
+                  <div id="parallax-container" class="parallax-paper p-5 rounded-xl border-2 border-amber-800/40 shadow-inner min-h-[155px] flex flex-col justify-center">
+                    <p class="text-sm sm:text-base leading-relaxed font-medium">
+                      <span class="decoy-cyan">【干擾雜訊：聖殿共有 99 座石像】</span>
+                      <span class="truth-red">聖殿蓄水池原有 z 公升水，</span>
+                      <span class="decoy-cyan">每天蒸發 50 公升並加入 7 顆寶石，</span>
+                      <span class="truth-red">每小時注入 12 公升，3 小時後抽走 20 公升，</span>
+                      <span class="decoy-cyan">若總重量達 300 公斤則警報響起，</span>
+                      <span class="truth-red">此時水量剛好是原本的 2 倍。</span>
+                    </p>
+                    <p class="text-xs text-slate-600 mt-3 pt-2 border-t border-slate-300 font-bold">
+                      【方向轉碼規則】求出原有水量 <span class="font-mono text-red-700">z</span> 後，依序執行：
+                      ① 起始向上（<span class="text-rose-700">上</span>）➔ ② <span class="font-mono">z ÷ 4 = 4</span> 順時針轉 90°（<span class="text-rose-700">右</span>）➔ ③ 抽水下降（<span class="text-rose-700">下</span>）➔ ④ 歸位平衡（<span class="text-rose-700">左</span>）。
+                    </p>
+
+                    <!-- 可拖曳實體紅色濾鏡片 -->
+                    <div id="draggable-filter" class="w-40 h-20 rounded-xl flex items-center justify-center text-white text-xs font-bold select-none shadow-lg" style="position: absolute; top: 12px; right: 12px;">
+                      🟥 拖曳我覆蓋文字
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 互動式步驟排序與驗算區 -->
+                <div class="bg-temple-950/80 p-4 rounded-xl border border-slate-700 space-y-3">
+                  <span class="text-xs font-bold text-emerald-400 block">🧮 【方程建構師 & 天平觀測員】列式與代入驗算</span>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                    <div class="bg-slate-900 p-3 rounded-xl border border-slate-700">
+                      <span class="text-xs text-slate-400 block mb-1">步驟 1：寫出方程式（z + 12×3 - 20 = 2z）</span>
+                      <div class="flex items-center gap-1.5 font-mono">
+                        <span>z +</span>
+                        <input type="number" id="eq3-add" placeholder="?" oninput="verifyStage3Math()" class="w-14 text-center bg-slate-800 border border-temple-gold/50 rounded py-1 text-temple-gold font-bold">
+                        <span>- 20 = 2z</span>
+                      </div>
+                    </div>
+                    <div class="bg-slate-900 p-3 rounded-xl border border-slate-700">
+                      <span class="text-xs text-slate-400 block mb-1">步驟 2：求原有水量 z 並驗算兩側</span>
+                      <div class="flex items-center gap-2 font-mono">
+                        <span>z =</span>
+                        <input type="number" id="eq3-z" placeholder="?" oninput="verifyStage3Math()" class="w-16 text-center bg-emerald-950 border border-emerald-500 rounded py-1 text-emerald-300 font-bold">
+                        <span id="eq3-verify-msg" class="text-xs text-slate-400">待驗算</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 右側：4步方向鎖模擬器 (5欄) -->
+              <div class="lg:col-span-5 flex flex-col justify-between bg-temple-950/90 p-5 rounded-xl border border-temple-gold/30">
+                <div class="text-center space-y-1">
+                  <span class="text-xs font-bold text-temple-gold tracking-wider">🧭 【鎖具執行官專屬】4 步方向鎖</span>
+                  <p class="text-xs text-slate-400">依序滑動／點選 4 個方向（最多 4 步），完成後按下解鎖寶箱</p>
+                </div>
+
+                <!-- 擬真方向鎖主體 -->
+                <div class="my-3 mx-auto w-60 brass-body rounded-3xl p-4 flex flex-col items-center border-2 border-yellow-200/40 relative">
+                  <div id="lock3-shackle" class="w-28 h-11 border-[10px] border-slate-300 rounded-t-full -mt-11 mb-2 transition-transform duration-500"></div>
+                  <div class="text-[10px] font-bold tracking-widest text-yellow-950 uppercase mb-2">DIRECTIONAL CORE LOCK</div>
+
+                  <!-- 十字方向鍵盤 -->
+                  <div class="grid grid-cols-3 gap-1.5 bg-slate-900 p-3 rounded-2xl shadow-inner">
+                    <div></div>
+                    <button onclick="pushDir('上')" class="w-12 h-12 rounded-xl bg-slate-700 hover:bg-temple-gold hover:text-temple-950 active:scale-95 text-white font-bold text-xl flex items-center justify-center shadow transition">▲</button>
+                    <div></div>
+                    <button onclick="pushDir('左')" class="w-12 h-12 rounded-xl bg-slate-700 hover:bg-temple-gold hover:text-temple-950 active:scale-95 text-white font-bold text-xl flex items-center justify-center shadow transition">◀</button>
+                    <div class="w-12 h-12 rounded-full bg-slate-800 border border-slate-600 flex items-center justify-center text-[10px] text-slate-400 font-bold">CORE</div>
+                    <button onclick="pushDir('右')" class="w-12 h-12 rounded-xl bg-slate-700 hover:bg-temple-gold hover:text-temple-950 active:scale-95 text-white font-bold text-xl flex items-center justify-center shadow transition">▶</button>
+                    <div></div>
+                    <button onclick="pushDir('下')" class="w-12 h-12 rounded-xl bg-slate-700 hover:bg-temple-gold hover:text-temple-950 active:scale-95 text-white font-bold text-xl flex items-center justify-center shadow transition">▼</button>
+                    <div></div>
+                  </div>
+                </div>
+
+                <!-- 已輸入方向序列顯示與控制 -->
+                <div class="space-y-2.5">
+                  <div class="flex items-center justify-between bg-slate-900 px-3 py-2 rounded-xl border border-slate-700">
+                    <span class="text-xs text-slate-400">已輸入軌跡：</span>
+                    <div id="dir-sequence-display" class="flex items-center gap-1.5 font-bold text-sm text-temple-gold">
+                      <span class="text-slate-600">（尚未操作）</span>
+                    </div>
+                    <button onclick="clearDir()" class="text-xs text-rose-400 hover:text-rose-300 underline">清除復位</button>
+                  </div>
+                  <button onclick="checkLock3()" id="btn-unlock-3" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-temple-950 font-extrabold text-sm shadow-lg transition">
+                    🏆 解開最終方向鎖並開啟寶箱！
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================ -->
+        <!-- 4. 終局寶箱、道德抉擇與快解彩蛋              -->
+        <!-- ============================================ -->
+        <section id="victory-chest-section" class="hidden temple-card rounded-2xl p-6 border-2 border-temple-gold space-y-6">
+          <div class="text-center space-y-2">
+            <div class="text-6xl chest-unlocked inline-block">🏆</div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-temple-gold">聖殿桌面寶箱已開啟！</h2>
+            <p class="text-sm text-slate-300">
+              恭喜全組通過三道等量封印！通關時剩餘時間：<span id="clear-time-badge" class="font-mono font-bold text-emerald-400 text-lg">--:--</span>
+            </p>
+          </div>
+
+          <!-- 快解彩蛋卷軸（20分鐘內通關，即剩餘時間 > 10:00 自動解鎖） -->
+          <div id="easter-egg-box" class="hidden bg-gradient-to-br from-indigo-950/90 to-purple-950/90 p-5 rounded-2xl border border-indigo-400/50 space-y-3 shadow-xl">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="px-3 py-1 rounded-full bg-indigo-500/30 text-indigo-200 border border-indigo-400/40 text-xs font-bold">
+                🌟 快解組專屬彩蛋（20 分鐘內通關解鎖）
+              </span>
+              <span class="text-xs text-indigo-300">隱藏卷軸：阿基米德的槓桿與方程</span>
+            </div>
+            <p class="text-sm text-slate-200 leading-relaxed">
+              古希臘時期，天平與槓桿都建立在「兩邊平衡」的思維上。若某未知數 <span class="font-mono text-amber-300 font-bold">x</span> 滿足下方分數型方程式，請挑戰解出 <span class="font-mono text-amber-300 font-bold">x</span> 的值：
+            </p>
+            <div class="flex flex-wrap items-center gap-3 bg-slate-950/80 p-4 rounded-xl border border-indigo-500/30">
+              <span class="font-mono text-lg sm:text-xl font-bold text-white">(2x - 1) / 3  =  (x + 4) / 2</span>
+              <span class="text-slate-400">➔</span>
+              <span class="text-sm font-bold text-indigo-200">x =</span>
+              <input type="number" id="egg-x-input" placeholder="?" class="w-16 text-center bg-slate-800 border border-indigo-400 rounded-lg py-1 font-mono font-bold text-amber-300">
+              <button onclick="checkEasterEgg()" class="px-4 py-1.5 rounded-lg bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-bold transition">
+                驗證彩蛋答案
+              </button>
+            </div>
+            <div id="egg-explanation" class="hidden p-3.5 rounded-xl bg-emerald-950/60 border border-emerald-500/40 text-xs sm:text-sm text-emerald-100 space-y-1">
+              <p class="font-bold text-emerald-300">✅ 挑戰成功！x = 14！</p>
+              <p>【知識延伸：等量公理去分母】等式兩邊同時乘以 3 和 2 的最小公倍數 <strong>6</strong>，可得 <span class="font-mono">2(2x - 1) = 3(x + 4)</span> ➔ <span class="font-mono">4x - 2 = 3x + 12</span> ➔ <span class="font-mono">x = 14</span>。這正是國一下學期與高年級代數化簡的核心武器！</p>
+            </div>
+          </div>
+
+          <!-- 道德抉擇分歧機制 -->
+          <div class="bg-temple-950/80 p-5 rounded-2xl border border-temple-gold/30 space-y-4">
+            <div class="text-center">
+              <h3 class="text-lg font-bold text-temple-gold">⚖️ 聖殿核心抉擇卡：你們組的最終決定是？</h3>
+              <p class="text-xs text-slate-400 mt-1">寶箱中封存著 1 點「備用等量能量」，全組討論後請點擊選擇你們的路線（將生成結局證書與復盤思考題）</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <button onclick="selectEnding('A')" class="p-4 rounded-xl bg-emerald-950/50 hover:bg-emerald-900/60 border-2 border-emerald-500/50 text-left transition group">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="font-bold text-emerald-300 text-base">🤝 結局 A：共榮守護者</span>
+                  <span class="text-xs px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-200">最佳合作結局</span>
+                </div>
+                <p class="text-xs text-slate-300 leading-relaxed">
+                  釋出這 1 點備用能量，向尚未開箱的鄰組分享 1 條第 3 關的列式提示，實踐數學「等量共享」的精神。
+                </p>
+              </button>
+
+              <button onclick="selectEnding('B')" class="p-4 rounded-xl bg-amber-950/40 hover:bg-amber-900/50 border-2 border-amber-500/50 text-left transition group">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="font-bold text-amber-300 text-base">👑 結局 B：孤高解鎖者</span>
+                  <span class="text-xs px-2 py-0.5 rounded bg-amber-500/20 text-amber-200">單組通關結局</span>
+                </div>
+                <p class="text-xs text-slate-300 leading-relaxed">
+                  保留所有資源與榮耀給本組，專注守護自身戰果，不在賽局中援助其他組別。
+                </p>
+              </button>
+            </div>
+
+            <!-- 結局證書輸出區 -->
+            <div id="ending-certificate" class="hidden p-5 rounded-xl bg-gradient-to-r from-slate-900 via-temple-800 to-slate-900 border-2 border-temple-gold text-center space-y-2">
+              <span id="cert-tag" class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-temple-gold text-temple-950"></span>
+              <h4 id="cert-title" class="text-xl font-extrabold text-white"></h4>
+              <p id="cert-desc" class="text-sm text-slate-200 max-w-2xl mx-auto"></p>
+              <div class="pt-2 border-t border-slate-700/80 text-xs text-amber-300 font-medium" id="cert-debrief"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 時間耗盡時的結局 C 反思卡（當倒數歸零且未通關時顯示，也可手動預覽） -->
+        <section id="timeout-ending-c" class="hidden temple-card rounded-2xl p-6 border-2 border-rose-500/70 space-y-4">
+          <div class="flex items-center gap-3">
+            <span class="text-4xl">⏳</span>
+            <div>
+              <h3 class="text-xl font-bold text-rose-400">結局 C：逆轉重啟反思卡（時間耗盡）</h3>
+              <p class="text-xs text-slate-300">不扣分、不責怪！在密室逃脫中，找出「卡在哪一步」本身就是最重要的學習。</p>
+            </div>
+          </div>
+          <div class="bg-slate-950/80 p-4 rounded-xl border border-rose-500/30 space-y-2">
+            <p class="text-sm font-bold text-amber-300">【3 分鐘逆轉任務】請全組共同勾選或口頭說出本組卡住的關鍵：</p>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <label class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 flex items-center gap-1.5 cursor-pointer">
+                <input type="checkbox" class="accent-rose-500"> 題意轉為未知數 x 的列式方向
+              </label>
+              <label class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 flex items-center gap-1.5 cursor-pointer">
+                <input type="checkbox" class="accent-rose-500"> 移項時正負號變號或去括號計算
+              </label>
+              <label class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 flex items-center gap-1.5 cursor-pointer">
+                <input type="checkbox" class="accent-rose-500"> 小組資訊口頭傳遞不夠清楚
+              </label>
+            </div>
+            <p class="text-xs text-emerald-400 pt-1">✔ 完成討論並向老師說明後，即視為「找到問題起點」，可獲得完整參與加分！</p>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 模式二：教師中控、復盤與 10 分鐘復位 SOP   -->
+    <!-- ========================================== -->
+    <div id="view-teacher" class="hidden space-y-6">
+
+      <!-- 1. 全班進度監控與卡關提示發放卡 -->
+      <section class="temple-card rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-bold text-temple-gold">🎛️ 教師中控台：全班 6 組進度模擬 ＆ 卡關提示投影卡</h2>
+            <p class="text-xs text-slate-400">可點擊切換各組目前所在關卡，或一鍵投影提示卡協助卡關超過 6 分鐘的組別</p>
+          </div>
+          <button onclick="document.getElementById('timeout-ending-c').classList.toggle('hidden'); switchMode('student');" class="px-3 py-1.5 rounded-lg bg-rose-600/30 hover:bg-rose-600/50 border border-rose-500/40 text-rose-200 text-xs font-bold">
+            預覽「結局 C 逆轉重啟卡」
+          </button>
+        </div>
+
+        <!-- 6組狀態快速點擊面板 -->
+        <div id="teacher-groups-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          <!-- JS 生成 6 組監控卡 -->
+        </div>
+
+        <!-- 三關卡提示投影卡 -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2">
+          <div class="bg-slate-950/90 p-3.5 rounded-xl border border-slate-700 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-temple-gold">💡 第 1 關提示卡（數字鎖）</span>
+              <button onclick="projectHint(1)" class="text-xs text-sky-400 hover:underline">放大投影</button>
+            </div>
+            <p class="text-xs text-slate-300">每間 3 瓶共 <span class="font-mono text-amber-300">3x</span> 瓶，加上大廳 6 瓶等於 78 ➔ <span class="font-mono text-emerald-300">3x + 6 = 78</span>，解得 <span class="font-mono">x = 24</span>，補零為 <strong>024</strong>。</p>
+          </div>
+
+          <div class="bg-slate-950/90 p-3.5 rounded-xl border border-slate-700 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-temple-gold">💡 第 2 關提示卡（字母鎖）</span>
+              <button onclick="projectHint(2)" class="text-xs text-sky-400 hover:underline">放大投影</button>
+            </div>
+            <p class="text-xs text-slate-300">四個檢查點依序解出：<span class="font-mono">x = 13, 1, 20, 8</span>，對照字母表第 13、1、20、8 個字母即為 <strong>MATH</strong>。</p>
+          </div>
+
+          <div class="bg-slate-950/90 p-3.5 rounded-xl border border-slate-700 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-temple-gold">💡 第 3 關提示卡（方向鎖）</span>
+              <button onclick="projectHint(3)" class="text-xs text-sky-400 hover:underline">放大投影</button>
+            </div>
+            <p class="text-xs text-slate-300">過濾青色干擾字後：<span class="font-mono text-emerald-300">z + 36 - 20 = 2z</span> ➔ <span class="font-mono">z = 16</span>，方向依序為 <strong>上、右、下、左</strong>。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 課後復盤與交流反思（Debriefing 20分鐘引導看板） -->
+      <section class="temple-card rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-bold text-temple-gold">🗣️ 課後復盤與交流反思看板（Debriefing｜20 分鐘）</h2>
+            <p class="text-xs text-slate-400">緊扣「學科學習目標」與「遊戲人性抉擇」的 3 大核心討論題</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs bg-emerald-950 text-emerald-300 border border-emerald-500/40 px-3 py-1 rounded-lg font-bold">組內復盤 8 分鐘</span>
+            <span class="text-xs bg-sky-950 text-sky-300 border border-sky-500/40 px-3 py-1 rounded-lg font-bold">跨組便利貼互評 12 分鐘</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-temple-950/90 p-4 rounded-xl border border-temple-gold/25 space-y-2">
+            <span class="text-xs font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">問題 1｜列式轉化（目標 2）</span>
+            <p class="text-sm font-bold text-white leading-relaxed">
+              「當題目變成一段生活故事時，最容易把哪一句話寫錯成算式？你是怎麼判斷『誰應該和 x 放在同一邊』的？」
+            </p>
+          </div>
+
+          <div class="bg-temple-950/90 p-4 rounded-xl border border-temple-gold/25 space-y-2">
+            <span class="text-xs font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">問題 2｜計算與等量（目標 1）</span>
+            <p class="text-sm font-bold text-white leading-relaxed">
+              「在解方程式時，哪一步最容易出錯（括號、正負號或移項）？如果用『天平兩邊保持平衡』來檢查，為什麼能抓出錯誤？」
+            </p>
+          </div>
+
+          <div class="bg-temple-950/90 p-4 rounded-xl border border-temple-gold/25 space-y-2">
+            <span class="text-xs font-bold px-2 py-0.5 rounded bg-purple-500/20 text-purple-300">問題 3｜分工與抉擇（目標 3）</span>
+            <p class="text-sm font-bold text-white leading-relaxed">
+              「在時間快到的時候，你們組是如何分工才不會亂？當遇到結局抉擇或別人卡關時，你們的決定是什麼、為什麼這樣選？」
+            </p>
+          </div>
+        </div>
+
+        <div class="bg-slate-900/90 p-4 rounded-xl border border-slate-700 grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-slate-300">
+          <div>
+            <h4 class="font-bold text-emerald-400 mb-1">📌 階段一：組內復盤重點（8 分鐘）</h4>
+            <p class="leading-relaxed">各組依角色輪流發言 1 分鐘：先由「方程建構師」與「天平觀測員」分享最容易卡住的列式與計算盲點，再由「時空記錄員」回顧團隊合作狀況。</p>
+          </div>
+          <div>
+            <h4 class="font-bold text-sky-400 mb-1">📌 階段二：跨組交流分享機制（12 分鐘）</h4>
+            <p class="leading-relaxed">採「2 分鐘快閃亮點發表 + 便利貼互評」：每組派 1 位代表說出「本組最驕傲的一題解法」，其他組用便利貼寫下「我也曾犯過同樣錯誤的算式」貼在黑板上，統整為全班防錯秘笈。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. 極限 10 分鐘換班復位檢核表（Reset Checklist） -->
+      <section class="temple-card rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-bold text-temple-gold">⏱️ 教師極限 10 分鐘換班復位檢核表（Reset Checklist）</h2>
+            <p class="text-xs text-slate-400">下課鐘響後 10 分鐘內，單人依序勾選完成即可無縫銜接下一班</p>
+          </div>
+          <button onclick="resetChecklist()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 text-xs font-bold">
+            ↺ 清空勾選狀態
+          </button>
+        </div>
+
+        <div id="sop-checklist" class="space-y-2.5">
+          <!-- JS 生成 5 階段 SOP 檢核項 -->
+        </div>
+      </section>
+
+      <!-- 4. 防呆與除錯手冊（Red Teaming） -->
+      <section class="temple-card rounded-2xl p-5 space-y-3">
+        <h2 class="text-lg font-bold text-temple-gold">🛡️ 現場執行防呆與除錯手冊（Red Teaming）</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <div class="bg-slate-950/80 p-3.5 rounded-xl border border-slate-800 space-y-1">
+            <span class="font-bold text-amber-400 block">1. 防止邏輯死胡同</span>
+            <p class="text-slate-300 leading-relaxed">將條件規則直接印在迷宮圖邊緣；若組別單關卡住超過 6 分鐘，NPC 主動遞交「等量提示卡」，確保流暢體驗。</p>
+          </div>
+          <div class="bg-slate-950/80 p-3.5 rounded-xl border border-slate-800 space-y-1">
+            <span class="font-bold text-emerald-400 block">2. 貼合國一認知範圍</span>
+            <p class="text-slate-300 leading-relaxed">第 2 關直接提供完整 <span class="font-mono">A=1 ~ Z=26</span> 對照表，避免學生花時間背字母順序，把注意力聚焦於解一元一次方程式。</p>
+          </div>
+          <div class="bg-slate-950/80 p-3.5 rounded-xl border border-slate-800 space-y-1">
+            <span class="font-bold text-rose-400 block">3. 實體鎖具與視差校準</span>
+            <p class="text-slate-300 leading-relaxed">課前逐一測試鎖具轉輪滑順度；視差濾鏡片裁切與底框同尺寸並標註「箭頭朝上」，避免遮罩錯位。</p>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ========================================== -->
+  <!-- 彈窗：第15分鐘動態突發事件「等量風暴」     -->
+  <!-- ========================================== -->
+  <div id="storm-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="max-w-xl w-full bg-gradient-to-b from-amber-950 to-slate-950 border-2 border-amber-500 rounded-2xl p-6 shadow-2xl space-y-4 relative">
+      <div class="flex items-center gap-3">
+        <span class="text-4xl animate-bounce">⚡</span>
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-amber-400">DYNAMIC EVENT｜15:00 突發廣播</span>
+          <h3 class="text-xl sm:text-2xl font-extrabold text-white">等量風暴來襲！</h3>
+        </div>
+      </div>
+
+      <blockquote class="bg-black/50 p-4 rounded-xl border-l-4 border-amber-400 text-sm sm:text-base text-amber-100 leading-relaxed">
+        「注意！聖殿偵測到能量波動！『等量風暴』來襲——從現在起，所有方程式若出現<strong class="text-rose-400">『把 + 移過去卻沒變號』</strong>的錯誤，該組需<strong class="text-amber-300">暫停計算 30 秒</strong>重新檢視天平；同時，若你們在 22 分鐘前打開第 2 關鎖，可向 NPC 領取一張<strong class="text-emerald-300">『聖殿捷徑卡』</strong>，直接提示第 3 關的未知數算式起手式！」
+      </blockquote>
+
+      <div class="flex justify-end gap-3 pt-2">
+        <button onclick="closeStormModal()" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm shadow-lg transition">
+          收到指令，繼續解謎！
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 提示放大投影彈窗（教師端使用） -->
+  <div id="hint-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="max-w-lg w-full temple-card border-2 border-temple-gold rounded-2xl p-6 space-y-4 text-center">
+      <span class="text-xs font-bold px-3 py-1 rounded-full bg-temple-gold/20 text-temple-gold">NPC 關主提示卡</span>
+      <h3 id="hint-modal-title" class="text-xl font-bold text-white"></h3>
+      <p id="hint-modal-body" class="text-base text-slate-200 leading-relaxed bg-slate-950/80 p-4 rounded-xl border border-slate-700"></p>
+      <button onclick="document.getElementById('hint-modal').classList.add('hidden')" class="px-6 py-2 rounded-xl bg-temple-gold text-temple-950 font-bold text-sm">
+        關閉提示卡
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast 通知氣泡 -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 pointer-events-none transition-all duration-300 opacity-0 translate-y-4">
+    <div id="toast-msg" class="px-4 py-3 rounded-xl bg-slate-900 border border-temple-gold text-sm font-bold text-white shadow-2xl"></div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. Web Audio API 合成音效引擎（零外部依賴）
+    // ==========================================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById('btn-sound');
+      btn.textContent = soundEnabled ? '🔊 已開啟' : '🔇 已靜音';
+      btn.className = soundEnabled
+        ? 'px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 font-medium'
+        : 'px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 border border-slate-700 font-medium';
+    }
+
+    function playBeep(type) {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'click') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(300, now + 0.05);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+          osc.start(now);
+          osc.stop(now + 0.05);
+        } else if (type === 'unlock') {
+          // 清脆金屬開鎖和弦
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = 'sine';
+            o.frequency.setValueAtTime(freq, now + idx * 0.07);
+            g.gain.setValueAtTime(0.15, now + idx * 0.07);
+            g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.35);
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.start(now + idx * 0.07);
+            o.stop(now + idx * 0.07 + 0.35);
+          });
+        } else if (type === 'error') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(160, now);
+          osc.frequency.linearRampToValueAtTime(110, now + 0.22);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now);
+          osc.stop(now + 0.22);
+        } else if (type === 'storm' || type === 'chime') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(440, now);
+          osc.frequency.setValueAtTime(554.37, now + 0.15);
+          osc.frequency.setValueAtTime(659.25, now + 0.3);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
+          osc.start(now);
+          osc.stop(now + 0.7);
+        } else if (type === 'tick') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(880, now);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+          osc.start(now);
+          osc.stop(now + 0.04);
+        }
+      } catch (e) {
+        // 忽略自動播放限制
+      }
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      const text = document.getElementById('toast-msg');
+      text.textContent = msg;
+      box.classList.remove('opacity-0', 'translate-y-4');
+      setTimeout(() => {
+        box.classList.add('opacity-0', 'translate-y-4');
+      }, 2800);
+    }
+
+    // ==========================================
+    // 2. 倒數計時器與動態事件中控
+    // ==========================================
+    let remainingSeconds = 30 * 60; // 30:00
+    let timerInterval = null;
+    let stormTriggered = false;
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function updateTimerUI() {
+      const display = document.getElementById('timer-display');
+      const box = document.getElementById('timer-box');
+      display.textContent = formatTime(remainingSeconds);
+
+      if (remainingSeconds <= 300 && remainingSeconds > 0) {
+        display.classList.remove('text-temple-gold');
+        display.classList.add('text-rose-400');
+        box.classList.add('timer-danger');
+      } else {
+        display.classList.add('text-temple-gold');
+        display.classList.remove('text-rose-400');
+        box.classList.remove('timer-danger');
+      }
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById('btn-timer-toggle');
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        btn.textContent = '▶ 繼續';
+        btn.className = 'px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold transition shadow';
+      } else {
+        initAudio();
+        btn.textContent = '⏸ 暫停';
+        btn.className = 'px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs sm:text-sm font-bold transition shadow';
+        timerInterval = setInterval(() => {
+          if (remainingSeconds > 0) {
+            remainingSeconds--;
+            updateTimerUI();
+
+            // 最後 5 分鐘每秒滴答提示
+            if (remainingSeconds <= 300 && remainingSeconds > 0) {
+              playBeep('tick');
+            }
+
+            // 第 15 分鐘（剩餘 15:00 = 900秒）觸發等量風暴
+            if (remainingSeconds === 900 && !stormTriggered) {
+              stormTriggered = true;
+              triggerStormModal(true);
+            }
+          } else {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            playBeep('error');
+            // 若尚未通關，顯示結局 C
+            if (!stageSolved[3]) {
+              document.getElementById('timeout-ending-c').classList.remove('hidden');
+              document.getElementById('timeout-ending-c').scrollIntoView({ behavior: 'smooth' });
+            }
+          }
+        }, 1000);
+      }
+    }
+
+    function resetTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      remainingSeconds = 30 * 60;
+      stormTriggered = false;
+      updateTimerUI();
+      const btn = document.getElementById('btn-timer-toggle');
+      btn.textContent = '▶ 開始';
+      btn.className = 'px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold transition shadow';
+      showToast('⏱️ 計時器已重置為 30:00');
+    }
+
+    function jumpToTime(sec) {
+      remainingSeconds = sec;
+      updateTimerUI();
+      if (sec === 900) {
+        triggerStormModal(true);
+      } else if (sec === 300) {
+        playBeep('storm');
+        showToast('🔥 已進入最後 05:00 緊張倒數階段！');
+      }
+    }
+
+    function triggerStormModal(withSound) {
+      if (withSound) playBeep('storm');
+      document.getElementById('storm-modal').classList.remove('hidden');
+    }
+
+    function closeStormModal() {
+      document.getElementById('storm-modal').classList.add('hidden');
+    }
+
+    function switchMode(mode) {
+      const vStudent = document.getElementById('view-student');
+      const vTeacher = document.getElementById('view-teacher');
+      const tStudent = document.getElementById('tab-student');
+      const tTeacher = document.getElementById('tab-teacher');
+
+      if (mode === 'student') {
+        vStudent.classList.remove('hidden');
+        vTeacher.classList.add('hidden');
+        tStudent.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-temple-gold text-temple-950 transition';
+        tTeacher.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition';
+      } else {
+        vStudent.classList.add('hidden');
+        vTeacher.classList.remove('hidden');
+        tTeacher.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-temple-gold text-temple-950 transition';
+        tStudent.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition';
+      }
+    }
+
+    function toggleSection(bodyId, arrowId) {
+      const body = document.getElementById(bodyId);
+      const arrow = document.getElementById(arrowId);
+      body.classList.toggle('hidden');
+      arrow.textContent = body.classList.contains('hidden') ? '▼' : '▲';
+    }
+
+    // ==========================================
+    // 3. 6人角色分工與防發呆檢核器
+    // ==========================================
+    const ROLES_DATA = [
+      {
+        id: 1,
+        icon: '⚖️',
+        title: '1. 天平觀測員',
+        prop: '「等量天平」對齊尺、紅筆',
+        limit: '僅能比對等號兩側數值是否相等，禁止替他人做加減乘除計算',
+        goal: '確保每次移項或去括號都符合等量公理，防止算錯符號'
+      },
+      {
+        id: 2,
+        icon: '🔍',
+        title: '2. 密文破譯官',
+        prop: '「字母／方向對照表」、紅色視差濾鏡片',
+        limit: '禁止觸碰鎖具轉盤；負責將圖形／符號轉譯為文字或方向',
+        goal: '找出隱藏在符號與遮罩後的線索與鎖具密碼格式'
+      },
+      {
+        id: 3,
+        icon: '🧩',
+        title: '3. 卷軸拼圖師',
+        prop: '實體邊緣卡榫拼圖塊（A–D）、迷宮軌跡筆',
+        limit: '僅能拼接實體拼圖與描繪軌跡，不得單獨宣告答案',
+        goal: '拼出完整情境圖與正確路徑，提供給列式與破譯夥伴'
+      },
+      {
+        id: 4,
+        icon: '✍️',
+        title: '4. 方程建構師',
+        prop: '空白演算白板、白板筆、未知數 x 標示卡',
+        limit: '禁止直接看別人的角色密令卡；負責把口頭條件寫成方程式',
+        goal: '準確列出符合題意的一元一次方程式'
+      },
+      {
+        id: 5,
+        icon: '🔐',
+        title: '5. 鎖具執行官',
+        prop: '3 位數數字鎖、4 字母鎖、方向鎖',
+        limit: '僅能在全組 3 人以上同意密碼後才能撥動鎖具；每次試錯需報數',
+        goal: '安全、精準執行開鎖與記錄嘗試次數'
+      },
+      {
+        id: 6,
+        icon: '⏳',
+        title: '6. 時空記錄員',
+        prop: '任務進度追蹤卡、計時提醒牌、應變卡',
+        limit: '不參與算式推導；負責控管時間與留意教師廣播事件',
+        goal: '確保 30 分鐘節奏不卡關，並記錄獲得線索順序'
+      }
+    ];
+
+    function renderRoles() {
+      const grid = document.getElementById('roles-grid');
+      grid.innerHTML = ROLES_DATA.map(r => `
+        <div class="bg-temple-950/85 border border-slate-700/90 hover:border-temple-gold/50 rounded-xl p-3.5 transition flex flex-col justify-between space-y-2.5">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sm sm:text-base text-temple-gold">${r.icon} ${r.title}</span>
+              <label class="flex items-center gap-1.5 text-xs text-emerald-300 cursor-pointer bg-emerald-950/60 px-2 py-1 rounded-lg border border-emerald-500/30">
+                <input type="checkbox" class="role-ready-cb accent-emerald-500" onchange="updateRoleCount()">
+                <span>就位</span>
+              </label>
+            </div>
+            <div class="mt-2 space-y-1 text-xs">
+              <p class="text-slate-300"><strong class="text-sky-300">專屬道具：</strong>${r.prop}</p>
+              <p class="text-rose-300/90"><strong class="text-rose-400">操作限制：</strong>${r.limit}</p>
+              <p class="text-slate-400"><strong class="text-emerald-400">個人目標：</strong>${r.goal}</p>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateRoleCount() {
+      const checked = document.querySelectorAll('.role-ready-cb:checked').length;
+      const ruleOk = document.getElementById('asymmetric-check').checked;
+      const badge = document.getElementById('role-status-badge');
+      badge.textContent = `就位：${checked} / 6 人`;
+      if (checked === 6 && ruleOk) {
+        badge.className = 'text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-600 text-white';
+        showToast('🎉 全組 6 人皆已就位並確認合作規範！');
+      } else {
+        badge.className = 'text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300';
+      }
+    }
+
+    // ==========================================
+    // 4. 第 1 關互動邏輯（拼圖、天平、數字鎖）
+    // ==========================================
+    const stageSolved = { 1: false, 2: false, 3: false };
+    let pieceAngles = [90, 180, 270, 90]; // 初始打亂角度
+    let lock1Digits = [0, 0, 0];
+    let lock1Attempts = 0;
+
+    function initPuzzle1() {
+      pieceAngles.forEach((deg, idx) => {
+        const el = document.getElementById(`piece-${idx}`);
+        if (el) el.style.transform = `rotate(${deg}deg)`;
+      });
+    }
+
+    function rotatePiece(idx) {
+      playBeep('click');
+      pieceAngles[idx] = (pieceAngles[idx] + 90) % 360;
+      const el = document.getElementById(`piece-${idx}`);
+      el.style.transform = `rotate(${pieceAngles[idx]}deg)`;
+      checkPuzzle1Aligned();
+    }
+
+    function solvePuzzle1Auto() {
+      playBeep('click');
+      pieceAngles = [0, 0, 0, 0];
+      initPuzzle1();
+      checkPuzzle1Aligned();
+    }
+
+    function checkPuzzle1Aligned() {
+      const allZero = pieceAngles.every(a => a === 0);
+      const status = document.getElementById('puzzle-1-status');
+      if (allZero) {
+        status.textContent = '✅ 拼圖卡榫完全吻合！請根據上方完整題意列出方程式並求 x。';
+        status.className = 'text-xs text-emerald-400 mt-2 font-bold';
+      } else {
+        status.textContent = '⚠️ 提示：尚有拼圖塊角度未歸正，點擊拼圖塊旋轉對齊卡榫！';
+        status.className = 'text-xs text-amber-400 mt-2 font-medium';
+      }
+    }
+
+    function updateScale1() {
+      const a = Number(document.getElementById('eq1-a').value);
+      const b = Number(document.getElementById('eq1-b').value);
+      const c = Number(document.getElementById('eq1-c').value);
+      const x = Number(document.getElementById('eq1-x').value);
+      const beam = document.getElementById('scale-beam');
+      const fb = document.getElementById('scale-feedback');
+      const lTxt = document.getElementById('scale-left-text');
+      const rTxt = document.getElementById('scale-right-text');
+
+      if (!a && !b && !c) return;
+
+      const leftVal = a * x + b;
+      const rightVal = c;
+      lTxt.textContent = `左側 (3x + 6)：${leftVal}`;
+      rTxt.textContent = `右側總數：${rightVal}`;
+
+      if (a === 3 && b === 6 && c === 78 && x === 24) {
+        beam.style.transform = 'rotate(0deg)';
+        beam.className = 'w-4/5 h-2 bg-emerald-500 rounded-full relative transition-transform duration-500';
+        fb.textContent = '⚖️ 天平完全水平平衡！3(24) + 6 = 78 成立！別忘了不足百位補 0。';
+        fb.className = 'text-xs text-emerald-400 mt-1.5 font-bold text-center';
+      } else if (leftVal > rightVal) {
+        beam.style.transform = 'rotate(-6deg)';
+        beam.className = 'w-4/5 h-2 bg-amber-500 rounded-full relative transition-transform duration-500';
+        fb.textContent = `⚖️ 左側 (${leftVal}) 比右側 (${rightVal}) 重，天平向左傾斜，請調整算式或 x 值！`;
+        fb.className = 'text-xs text-amber-300 mt-1.5 text-center';
+      } else if (leftVal < rightVal) {
+        beam.style.transform = 'rotate(6deg)';
+        beam.className = 'w-4/5 h-2 bg-amber-500 rounded-full relative transition-transform duration-500';
+        fb.textContent = `⚖️ 左側 (${leftVal}) 比右側 (${rightVal}) 輕，天平向右傾斜，請調整算式或 x 值！`;
+        fb.className = 'text-xs text-amber-300 mt-1.5 text-center';
+      } else {
+        beam.style.transform = 'rotate(0deg)';
+        fb.textContent = '⚖️ 兩側數值相等，但請檢查係數是否符合題意「每間 3 瓶、多放 6 瓶、共 78 瓶」！';
+        fb.className = 'text-xs text-sky-300 mt-1.5 text-center';
+      }
+    }
+
+    function spinDigit(idx, delta) {
+      playBeep('click');
+      lock1Digits[idx] = (lock1Digits[idx] + delta + 10) % 10;
+      document.getElementById(`digit-${idx}`).textContent = lock1Digits[idx];
+    }
+
+    function checkLock1() {
+      if (stageSolved[1]) return;
+      const code = lock1Digits.join('');
+      if (code === '024') {
+        playBeep('unlock');
+        stageSolved[1] = true;
+        document.getElementById('lock1-shackle').style.transform = 'translateY(-14px)';
+        document.getElementById('badge-stage-1').textContent = '✅ 已通關（024）';
+        document.getElementById('badge-stage-1').className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        document.getElementById('btn-unlock-1').textContent = '✅ 第 1 道鎖已解開';
+        document.getElementById('btn-unlock-1').disabled = true;
+
+        // 解鎖第 2 關
+        unlockStage2();
+        showToast('🔓 第 1 關解鎖成功！線索卡 #2：回廊軌跡圖已開啟！');
+      } else {
+        playBeep('error');
+        lock1Attempts++;
+        document.getElementById('lock1-attempts').textContent = `${lock1Attempts} / 5 次`;
+        if (lock1Attempts >= 5) {
+          document.getElementById('lock1-npc-warn').classList.remove('hidden');
+        }
+        showToast(`❌ 密碼 ${code} 錯誤！請核對等量算式後再試。`);
+      }
+    }
+
+    // ==========================================
+    // 5. 第 2 關互動邏輯（字母對照表 & 4字母鎖）
+    // ==========================================
+    const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+    let lock2Indices = [0, 0, 0, 0];
+
+    function renderAlphabetTable() {
+      const grid = document.getElementById('alphabet-grid');
+      grid.innerHTML = ALPHABET.map((ch, i) => `
+        <div id="alpha-cell-${i + 1}" class="p-1.5 rounded bg-slate-900 border border-slate-700 text-center transition-all">
+          <div class="font-bold text-white">${ch}</div>
+          <div class="text-[10px] text-slate-400">${i + 1}</div>
+        </div>
+      `).join('');
+    }
+
+    function unlockStage2() {
+      const card = document.getElementById('stage-2-card');
+      card.classList.remove('temple-card-locked');
+      card.classList.add('temple-card', 'border-temple-gold/50');
+      document.getElementById('lock-overlay-2').classList.add('hidden');
+      document.getElementById('stage-2-content').classList.remove('hidden');
+
+      document.getElementById('prog-1').className = 'px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+      document.getElementById('prog-1').textContent = '✅ 第 1 關';
+      document.getElementById('prog-2').className = 'px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40';
+      document.getElementById('prog-2').textContent = '🔓 第 2 關：進行中';
+
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function updateCipher2() {
+      // 重置所有字母格高亮
+      for (let i = 1; i <= 26; i++) {
+        const cell = document.getElementById(`alpha-cell-${i}`);
+        if (cell) {
+          cell.className = 'p-1.5 rounded bg-slate-900 border border-slate-700 text-center transition-all';
+        }
+      }
+
+      const vals = [1, 2, 3, 4].map(idx => Number(document.getElementById(`m2-x${idx}`).value));
+      vals.forEach((v, idx) => {
+        const outEl = document.getElementById(`m2-char${idx + 1}`);
+        if (v >= 1 && v <= 26) {
+          const ch = ALPHABET[v - 1];
+          outEl.textContent = ch;
+          const cell = document.getElementById(`alpha-cell-${v}`);
+          if (cell) {
+            cell.className = 'p-1.5 rounded bg-temple-gold text-temple-950 border border-yellow-200 text-center font-extrabold scale-105 shadow-lg transition-all';
+          }
+        } else {
+          outEl.textContent = '?';
+        }
+      });
+    }
+
+    function spinLetter(idx, delta) {
+      playBeep('click');
+      lock2Indices[idx] = (lock2Indices[idx] + delta + 26) % 26;
+      document.getElementById(`letter-${idx}`).textContent = ALPHABET[lock2Indices[idx]];
+    }
+
+    function checkLock2() {
+      if (stageSolved[2]) return;
+      const word = lock2Indices.map(i => ALPHABET[i]).join('');
+      if (word === 'MATH') {
+        playBeep('unlock');
+        stageSolved[2] = true;
+        document.getElementById('lock2-shackle').style.transform = 'translateY(-14px)';
+        document.getElementById('badge-stage-2').textContent = '✅ 已通關（MATH）';
+        document.getElementById('badge-stage-2').className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        document.getElementById('btn-unlock-2').textContent = '✅ 第 2 道字母鎖已解開';
+        document.getElementById('btn-unlock-2').disabled = true;
+
+        unlockStage3();
+        showToast('🔓 第 2 關解鎖成功！獲得「天平視差卷軸與紅色濾鏡片」！');
+      } else {
+        playBeep('error');
+        showToast(`❌ 字母組合 ${word} 不正確！請確認四個檢查點解出的 x 值。`);
+      }
+    }
+
+    // ==========================================
+    // 6. 第 3 關互動邏輯（視差濾鏡、驗算、方向鎖）
+    // ==========================================
+    let parallaxActive = false;
+    let dirInputs = [];
+
+    function unlockStage3() {
+      const card = document.getElementById('stage-3-card');
+      card.classList.remove('temple-card-locked');
+      card.classList.add('temple-card', 'border-temple-gold/50');
+      document.getElementById('lock-overlay-3').classList.add('hidden');
+      document.getElementById('stage-3-content').classList.remove('hidden');
+
+      document.getElementById('prog-2').className = 'px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+      document.getElementById('prog-2').textContent = '✅ 第 2 關';
+      document.getElementById('prog-3').className = 'px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40';
+      document.getElementById('prog-3').textContent = '🔓 第 3 關：最終試煉';
+
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function toggleParallaxFilter() {
+      playBeep('click');
+      parallaxActive = !parallaxActive;
+      const container = document.getElementById('parallax-container');
+      const btn = document.getElementById('btn-parallax-toggle');
+      if (parallaxActive) {
+        container.classList.add('filter-active');
+        btn.textContent = '👓 移除紅色視差濾鏡片';
+        btn.className = 'px-3 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold transition shadow';
+      } else {
+        container.classList.remove('filter-active');
+        btn.textContent = '👓 覆蓋紅色視差濾鏡片';
+        btn.className = 'px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition shadow';
+      }
+    }
+
+    // 支援滑鼠與觸控拖曳紅色濾鏡片
+    function initDraggableFilter() {
+      const filterEl = document.getElementById('draggable-filter');
+      const parentEl = document.getElementById('parallax-container');
+      let isDragging = false;
+      let startX, startY, origLeft, origTop;
+
+      const onDown = (clientX, clientY) => {
+        isDragging = true;
+        const rect = filterEl.getBoundingClientRect();
+        const pRect = parentEl.getBoundingClientRect();
+        startX = clientX;
+        startY = clientY;
+        origLeft = rect.left - pRect.left;
+        origTop = rect.top - pRect.top;
+      };
+
+      const onMove = (clientX, clientY) => {
+        if (!isDragging) return;
+        const dx = clientX - startX;
+        const dy = clientY - startY;
+        const newLeft = Math.max(0, Math.min(parentEl.clientWidth - filterEl.offsetWidth, origLeft + dx));
+        const newTop = Math.max(0, Math.min(parentEl.clientHeight - filterEl.offsetHeight, origTop + dy));
+        filterEl.style.left = `${newLeft}px`;
+        filterEl.style.top = `${newTop}px`;
+        filterEl.style.right = 'auto';
+
+        // 當濾鏡片拖曳覆蓋到文字中央區域時，自動觸發視差顯影
+        if (newLeft < parentEl.clientWidth * 0.55 && !parallaxActive) {
+          parallaxActive = true;
+          parentEl.classList.add('filter-active');
+          document.getElementById('btn-parallax-toggle').textContent = '👓 移除紅色視差濾鏡片';
+        }
+      };
+
+      const onUp = () => { isDragging = false; };
+
+      filterEl.addEventListener('mousedown', e => onDown(e.clientX, e.clientY));
+      window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
+      window.addEventListener('mouseup', onUp);
+
+      filterEl.addEventListener('touchstart', e => {
+        if (e.touches.length) onDown(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      window.addEventListener('touchmove', e => {
+        if (isDragging && e.touches.length) onMove(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      window.addEventListener('touchend', onUp);
+    }
+
+    function verifyStage3Math() {
+      const addVal = Number(document.getElementById('eq3-add').value);
+      const zVal = Number(document.getElementById('eq3-z').value);
+      const msg = document.getElementById('eq3-verify-msg');
+
+      if (addVal === 36 && zVal === 16) {
+        msg.textContent = '✅ 16 + 36 - 20 = 32 = 2(16) 成立！';
+        msg.className = 'text-xs text-emerald-400 font-bold';
+      } else if (zVal) {
+        msg.textContent = `❌ 左側=${zVal + 16}，右側=${2 * zVal}，不相等`;
+        msg.className = 'text-xs text-rose-400';
+      }
+    }
+
+    function pushDir(dir) {
+      if (stageSolved[3]) return;
+      playBeep('click');
+      if (dirInputs.length >= 4) {
+        dirInputs.shift();
+      }
+      dirInputs.push(dir);
+      renderDirSequence();
+    }
+
+    function clearDir() {
+      playBeep('click');
+      dirInputs = [];
+      renderDirSequence();
+    }
+
+    function renderDirSequence() {
+      const box = document.getElementById('dir-sequence-display');
+      if (dirInputs.length === 0) {
+        box.innerHTML = '<span class="text-slate-600">（尚未操作）</span>';
+        return;
+      }
+      const mapIcon = { '上': '▲上', '下': '▼下', '左': '◀左', '右': '▶右' };
+      box.innerHTML = dirInputs.map(d => `<span class="px-2 py-0.5 rounded bg-temple-gold/20 border border-temple-gold/50 text-temple-gold text-xs">${mapIcon[d]}</span>`).join('');
+    }
+
+    function checkLock3() {
+      if (stageSolved[3]) return;
+      if (dirInputs.join(',') === '上,右,下,左') {
+        playBeep('unlock');
+        stageSolved[3] = true;
+        document.getElementById('lock3-shackle').style.transform = 'translateY(-14px)';
+        document.getElementById('badge-stage-3').textContent = '✅ 已通關（上、右、下、左）';
+        document.getElementById('badge-stage-3').className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        document.getElementById('btn-unlock-3').textContent = '🏆 寶箱已開啟！';
+        document.getElementById('btn-unlock-3').disabled = true;
+
+        document.getElementById('prog-3').className = 'px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        document.getElementById('prog-3').textContent = '✅ 第 3 關';
+        document.getElementById('prog-chest').className = 'px-2.5 py-1 rounded-lg bg-temple-gold text-temple-950 font-extrabold';
+        document.getElementById('prog-chest').textContent = '🏆 寶箱已開啟';
+
+        // 停止計時器並結算結局
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+        openVictoryChest();
+      } else {
+        playBeep('error');
+        showToast('❌ 方向鎖軌跡不正確！請點擊「清除復位」後依序輸入 4 個方向。');
+      }
+    }
+
+    // ==========================================
+    // 7. 終局寶箱、快解彩蛋與道德抉擇
+    // ==========================================
+    function openVictoryChest() {
+      const sec = document.getElementById('victory-chest-section');
+      sec.classList.remove('hidden');
+      document.getElementById('clear-time-badge').textContent = formatTime(remainingSeconds);
+
+      // 若剩餘時間 > 10 分鐘（即 20 分鐘內通關，remainingSeconds >= 600）解鎖彩蛋
+      if (remainingSeconds >= 600) {
+        document.getElementById('easter-egg-box').classList.remove('hidden');
+      }
+      sec.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function checkEasterEgg() {
+      const val = Number(document.getElementById('egg-x-input').value);
+      if (val === 14) {
+        playBeep('unlock');
+        document.getElementById('egg-explanation').classList.remove('hidden');
+        showToast('🌟 彩蛋答對！x = 14，代數去分母知識已解鎖！');
+      } else {
+        playBeep('error');
+        showToast('❌ 再試一次！提示：等式兩邊同乘 6 去分母。');
+      }
+    }
+
+    function selectEnding(type) {
+      playBeep('chime');
+      const cert = document.getElementById('ending-certificate');
+      const tag = document.getElementById('cert-tag');
+      const title = document.getElementById('cert-title');
+      const desc = document.getElementById('cert-desc');
+      const debrief = document.getElementById('cert-debrief');
+
+      cert.classList.remove('hidden');
+      if (type === 'A') {
+        tag.textContent = 'ENDING A｜共榮守護者勳章';
+        title.textContent = '等量共享・團隊共好通關證書';
+        desc.textContent = '你們不僅在 30 分鐘內精準列出並解開三道一元一次方程式封印，更選擇釋出備用能量援助鄰組，完美展現數學「平衡與共榮」的最高精神！';
+        debrief.textContent = '💭 復盤思考題：在現實合作中，當你們已經完成任務時，幫助他人會不會影響自己的成就？為什麼？';
+      } else {
+        tag.textContent = 'ENDING B｜孤高解鎖者勳章';
+        title.textContent = '極致效率・獨立破關證書';
+        desc.textContent = '你們憑藉嚴密的分工與精準的等量推理，成功在時限內開啟聖殿寶箱並守住所有資源！';
+        debrief.textContent = '💭 復盤思考題：在資源有限的賽局裡，「單組最佳化」與「全班整體共好」之間有什麼差異？';
+      }
+      cert.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    // ==========================================
+    // 8. 教師中控台、提示卡與 10 分鐘 SOP
+    // ==========================================
+    const groupStages = [1, 1, 1, 1, 1, 1];
+    const stageLabels = ['第 1 關（數字鎖）', '第 2 關（字母鎖）', '第 3 關（方向鎖）', '🏆 已開啟寶箱'];
+
+    function renderTeacherGroups() {
+      const grid = document.getElementById('teacher-groups-grid');
+      grid.innerHTML = groupStages.map((st, idx) => `
+        <button onclick="cycleGroupStage(${idx})" class="p-3 rounded-xl bg-temple-950 hover:bg-slate-900 border border-slate-700 text-left transition space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-sm text-white">第 ${idx + 1} 組</span>
+            <span class="text-[10px] text-slate-400">點擊切換</span>
+          </div>
+          <div class="text-xs font-bold ${st === 4 ? 'text-emerald-400' : 'text-amber-300'}">${stageLabels[st - 1]}</div>
+        </button>
+      `).join('');
+    }
+
+    function cycleGroupStage(idx) {
+      groupStages[idx] = (groupStages[idx] % 4) + 1;
+      renderTeacherGroups();
+    }
+
+    function projectHint(stageNum) {
+      const titles = {
+        1: '第 1 關提示：聖殿門票與採購單（3位數數字鎖）',
+        2: '第 2 關提示：回廊軌跡與折扣迷陣（4碼英文字母鎖）',
+        3: '第 3 關提示：核心天平的最終試煉（方向鎖）'
+      };
+      const bodies = {
+        1: '設補給室有 x 間，每間放 3 個能量瓶，加上大廳 6 個備用瓶共 78 個 ➔ 方程式為 3x + 6 = 78 ➔ 解得 x = 24。補足 3 位數即為【024】。',
+        2: '四個檢查點依序求解：① 2x+4=30 (x=13 ➔ M)、② 5x-3=2 (x=1 ➔ A)、③ 3(x-10)=30 (x=20 ➔ T)、④ 4x+8=40 (x=8 ➔ H)，密碼為【MATH】。',
+        3: '透過紅色視差濾鏡過濾青色干擾字，得 z + 12×3 - 20 = 2z ➔ z + 16 = 2z ➔ z = 16。方向鎖依序滑動【上、右、下、左】。'
+      };
+      document.getElementById('hint-modal-title').textContent = titles[stageNum];
+      document.getElementById('hint-modal-body').textContent = bodies[stageNum];
+      document.getElementById('hint-modal').classList.remove('hidden');
+    }
+
+    const SOP_ITEMS = [
+      { time: '00:00–02:00', title: '回收與清點桌面物品', desc: '6 組桌面寶箱、拼圖卡、迷宮卡、濾鏡片、角色卡全數收回，確認無散落紙張或筆蓋未蓋' },
+      { time: '02:00–04:00', title: '鎖具歸零與上鎖', desc: '3 位數數字鎖重設為 024 並撥亂扣上；4 字母鎖重設為 MATH 並撥亂扣上；方向鎖重設為 上、右、下、左 並扣上' },
+      { time: '04:00–06:00', title: '擦拭白板與整理耗材', desc: '擦淨 6 組演算白板，檢查白板筆是否還有水、可擦拭筆跡是否清除乾淨' },
+      { time: '06:00–08:00', title: '重組信封與拼圖／卷軸', desc: '將第 1–3 關線索卡依序放回對應信封或夾層，拼圖塊拆開混放、濾鏡片與迷宮圖歸位' },
+      { time: '08:00–10:00', title: '擺放下一班桌面配置', desc: '每組桌上重新擺好 1 個上鎖寶箱、1 份卷軸、6 張角色卡，點擊上方「重置」將計時器歸回 30:00' }
+    ];
+
+    function renderChecklist() {
+      const box = document.getElementById('sop-checklist');
+      box.innerHTML = SOP_ITEMS.map((item, idx) => `
+        <label class="flex items-start gap-3 p-3.5 rounded-xl bg-temple-950/85 hover:bg-slate-900 border border-slate-700/80 cursor-pointer transition">
+          <input type="checkbox" class="sop-cb w-5 h-5 mt-0.5 rounded accent-emerald-500">
+          <div class="flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-temple-gold/20 text-temple-gold">${item.time}</span>
+              <span class="font-bold text-sm text-white">${item.title}</span>
+            </div>
+            <p class="text-xs text-slate-300 mt-1">${item.desc}</p>
+          </div>
+        </label>
+      `).join('');
+    }
+
+    function resetChecklist() {
+      document.querySelectorAll('.sop-cb').forEach(cb => cb.checked = false);
+      showToast('↺ 10 分鐘復位檢核表已清空，可開始下一班復位！');
+    }
+
+    // 頁面載入初始化
+    window.addEventListener('DOMContentLoaded', () => {
+      renderRoles();
+      initPuzzle1();
+      renderAlphabetTable();
+      initDraggableFilter();
+      renderTeacherGroups();
+      renderChecklist();
+    });
+  </script>
+</body>
+</html>
